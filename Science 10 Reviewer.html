@@ -1,4 +1,13 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<div id="lock" style="position:fixed;inset:0;z-index:99999;background:#171c2e;color:#f6e9c6;display:none;align-items:center;justify-content:center;text-align:center;padding:2rem;font:700 1.4rem Georgia,serif">
+  🔒 This reviewer is not open yet.<br>It opens on December 9, 2026 at 8:00 AM.
+</div>
+<script>
+if (new Date() < new Date("2026-12-09T08:00:00+08:00")) {
+  document.getElementById("lock").style.display = "flex";
+  document.body.style.overflow = "hidden";
+}
+</script>
 <title>Science 10 Reviewer</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">

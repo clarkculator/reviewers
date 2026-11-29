@@ -218,6 +218,7 @@
       <ul>
         <li><a href="grade10-population-biotech.html"> ST1: Coco &amp; Critters: Population and Biotechnology <small>Grade 10</small></a></li>
         <li><a href="Science10_Genes_Climate_Reviewer.html"> ST2: Climate &amp; Genes Reviewer <small>Grade 10</small></a></li>
+        <li><a href="Science10_Genes_Climate_Reviewer.html"> ST2: Climate &amp; Genes Reviewer <small>Grade 10</small></a></li>
       </ul>
     </div>
   </section>
@@ -228,6 +229,7 @@
       <ul>
         <li><a href="grade11-chemistry.html"> ST1: Bubbles &amp; Beakers: Chemistry <small>Grade 11</small></a></li>
         <li><a href="GenSci11_Body_Systems_Reviewer.html"> ST2: Body &amp; Bloom Reviewer <small>Grade 11</small></a></li>
+       <li data-opens="2026-12-09T08:00:00+08:00"><a href="Science11_Second_Term_Reviewer.html"> 2ND TE: Why we can&apos;t force someone to choose us <small>Grade 11</small></a></li>
       </ul>
     </div>
   </section>
@@ -263,5 +265,17 @@
 
   <footer>Last updated: November 2026</footer>
 </main>
+<script>
+document.querySelectorAll("li[data-opens]").forEach(function (li) {
+  var opens = new Date(li.getAttribute("data-opens"));
+  if (new Date() >= opens) return;
+  var a = li.querySelector("a");
+  a.removeAttribute("href");
+  a.style.opacity = ".6";
+  a.style.pointerEvents = "none";
+  var s = a.querySelector("small");
+  if (s) s.textContent = "🔒 Opens " + opens.toLocaleDateString("en-PH", { month: "short", day: "numeric" });
+});
+</script>
 </body>
 </html>

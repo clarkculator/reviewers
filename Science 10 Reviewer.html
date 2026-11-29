@@ -1,0 +1,250 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Science 10 Reviewer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+/* layout: title header, three tabs, one centred study column; lesson colour marks every card */
+:root{--bg:#eef4f2;--card:#fff;--fg:#10262b;--mut:#4d666b;--line:#c9d9d6;--accent:#0b6e6a;--on:#fff;--ok:#1d7a3a;--no:#b3341f;
+--l1:#1f8a55;--l2:#1767a8;--l3:#a86208;--l4:#a3327a;--head:'Bricolage Grotesque',system-ui,sans-serif;--body:'Atkinson Hyperlegible',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d191c;--card:#162629;--fg:#e8f2f0;--mut:#9db6b8;--line:#2c4347;--accent:#5fcfc4;--on:#06201e;--ok:#6fd58a;--no:#ff9783;--l1:#5ccb8f;--l2:#6ab4ee;--l3:#f0ad4e;--l4:#ee8ac6;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d191c;--card:#162629;--fg:#e8f2f0;--mut:#9db6b8;--line:#2c4347;--accent:#5fcfc4;--on:#06201e;--ok:#6fd58a;--no:#ff9783;--l1:#5ccb8f;--l2:#6ab4ee;--l3:#f0ad4e;--l4:#ee8ac6;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+main{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--head);margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:2.1rem;font-weight:800}h2{font-size:1.3rem}h3{font-size:1.05rem}
+p{margin:0}.mut{color:var(--mut)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 14px;min-height:44px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"],button[aria-selected="true"],button.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+button:disabled{cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.panel{display:flex;flex-direction:column;gap:14px}
+.chips button{font-size:.9rem;padding:6px 12px}
+.status{display:flex;justify-content:space-between;gap:12px;font-size:.9rem;font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);width:0}
+.flip{perspective:1200px}
+.inner{display:grid;width:100%;min-height:270px;padding:0;border:0;background:none;transform-style:preserve-3d;transition:transform .35s}
+.inner.turned{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1.5px solid var(--line);border-top:10px solid var(--c);border-radius:12px;padding:20px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center}
+.face.back{transform:rotateY(180deg)}
+.word{font:800 2rem/1.15 var(--head);overflow-wrap:anywhere}.def{font-size:1.2rem;max-width:34ch}
+.tag{font-size:.78rem;color:var(--c);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.hint{font-size:.85rem;color:var(--mut)}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.type{background:var(--card);border:1.5px solid var(--line);border-top:10px solid var(--c);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.type input{flex:1;min-width:0;background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:10px;text-transform:uppercase}
+.good{color:var(--ok);font-weight:700}.bad{color:var(--no);font-weight:700}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+details.box{display:block}summary{cursor:pointer;font:600 1.1rem var(--head);min-height:28px}
+details ul{margin:10px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.opts{display:flex;flex-direction:column;gap:8px}.opts button{text-align:left}
+.opts button.right{border-color:var(--ok);border-width:3px}.opts button.wrong{border-color:var(--no);border-width:3px}
+@media (prefers-reduced-motion:reduce){.inner{transition:none}}
+</style>
+<main>
+<header class="panel">
+  <div><h1>Science 10 Reviewer</h1><p class="mut">Second Term, S.Y. 2026-2027</p></div>
+</header>
+<div class="tabs" role="tablist" id="tabs">
+  <button role="tab" data-t="cards">Flashcards</button><button role="tab" data-t="notes">Notes</button><button role="tab" data-t="practice">Practice</button>
+</div>
+<section id="cards" class="panel">
+  <div class="row chips" id="lessons" aria-label="Choose a lesson"></div>
+  <div class="row chips" id="modes" aria-label="Choose how to study"></div>
+  <div class="status"><span id="pos"></span><span id="known"></span></div>
+  <div class="bar"><i id="fill"></i></div>
+  <div id="stage"></div>
+  <div class="nav" id="marks"><button id="again">Study again</button><button id="got" class="primary">I know this</button></div>
+  <div class="nav"><button id="prev">Previous</button><button id="next">Next</button></div>
+  <div class="row chips"><button id="shuffle">Shuffle</button><button id="only" aria-pressed="false">Hide words I know</button><button id="reset">Reset progress</button></div>
+</section>
+<section id="notes" class="panel" hidden></section>
+<section id="practice" class="panel" hidden></section>
+</main>
+<script>
+const L=["Getting Involved","Save Earth Now","Biotechnology of the Past","Biotechnology of the Future"];
+// word | meaning | other accepted spellings
+const W=[
+[`Climate change|A long-term shift in temperature and weather patterns.
+Global warming|The continuing increase in Earth's average temperature.
+Mitigation|Action that cuts or prevents greenhouse gas emissions, to limit warming.
+Adaptation|Adjusting the way we live so we can cope with climate effects.
+Carbon footprint|The total greenhouse gases released because of a person, activity, or product.
+Sea level rise|The increase in average ocean height caused by melting land ice and expanding warm water.
+Storm surge|Seawater heaped up by typhoon winds and low air pressure, then driven inland.|daluyong
+Coral bleaching|Heat-stressed corals lose their food-making algae and turn pale.
+Heat index|How hot it feels to the body when air temperature and humidity are combined.
+Saltwater intrusion|Seawater seeping into wells, rivers, or farmland.
+Renewable energy|Energy from sources that nature keeps replacing.
+Fossil fuels|Coal, oil, and natural gas formed from remains of ancient living things.|fossil fuel
+Solar energy|Energy from sunlight. Solar panels can turn it into electricity.|solar power
+Wind energy|Energy of moving air, captured by turbines with large blades.|wind power
+Hydropower|Electricity made when flowing or falling water spins a turbine.|hydroelectric power,hydroelectricity,hydroelectric energy
+Geothermal energy|Underground heat and steam used to run power plants, as in Leyte.|geothermal,geothermal power
+Biomass|Plant and animal matter, such as wood, coconut shells, or dung, used as a fuel source.`],
+[`El Niño-Southern Oscillation|The natural cycle of ocean and air changes in the tropical Pacific, with warm and cool phases.|enso,el nino southern oscillation
+El Niño|The ENSO phase when central and eastern Pacific waters turn unusually warm.|el nino
+La Niña|The ENSO phase when central and eastern Pacific waters turn unusually cool.|la nina
+Southern Oscillation|The air-pressure part of ENSO: when pressure rises on one side of the tropical Pacific, it tends to fall on the other.
+Trade winds|Steady winds near the equator that blow from east to west.|trade wind
+Upwelling|Deep, cool water full of nutrients moves up to the sea surface.
+Monsoon|A seasonal wind that changes direction, such as habagat or amihan.
+Tropical cyclone|A rotating storm system that forms over warm ocean water.|typhoon
+Drought|A long shortage of rain that dries up water supplies and crops.
+PAGASA|The Philippine agency that issues weather forecasts and climate advisories.
+Greenhouse effect|Certain gases trap some of Earth's heat and keep the planet warm.
+Enhanced greenhouse effect|Stronger heat trapping because human activities add more heat-trapping gases.
+Infrared radiation|Heat energy given off by Earth's surface that greenhouse gases absorb.|infrared
+Water vapor|Water in gas form. It is the most plentiful greenhouse gas.|water vapour
+Carbon dioxide|A greenhouse gas released mainly by burning coal, oil, gas, and forests.|co2,co₂
+Methane|A greenhouse gas from cattle digestion, flooded rice fields, and rotting garbage.|ch4,ch₄
+Nitrous oxide|A greenhouse gas that comes largely from farm soils.|n2o,n₂o
+Global warming potential|A number comparing how much heat a gas traps with the same mass of carbon dioxide.|gwp
+Carbon sink|A forest, ocean, or soil that removes more carbon dioxide than it releases.
+Deforestation|Clearing forests, which leaves fewer trees to take in carbon dioxide.`],
+[`Biotechnology|The use of living things or their parts to make useful products.
+Fermentation|A process in which microbes break down sugars into products such as acids, alcohol, or gas.
+Microorganism|A living thing too small to see clearly without a microscope.|microbe,microorganisms,microbes
+Yeast|A one-celled fungus used to raise bread and to make alcoholic drinks.
+Lactic acid bacteria|Microbes that sour milk and vegetables, used for yogurt and buro.
+Acetic acid bacteria|Microbes that use oxygen to turn alcohol into the acid in vinegar.
+Starter culture|A batch of chosen live microbes added to begin the process in food.
+Rennet|A set of enzymes that makes milk clot when making cheese.
+Curds and whey|The solid lumps and the watery liquid that form when milk is clotted.
+Nata de coco|A firm, jelly-like dessert made of cellulose produced by bacteria from coconut water.
+Soy sauce|A salty liquid made from soybeans using molds, yeasts, and bacteria.|toyo
+pH|A scale showing how acidic or basic something is. Lower numbers mean more acidic.`],
+[`DNA|The molecule that carries the genetic instructions of living things.|deoxyribonucleic acid
+Gene|A section of DNA that carries instructions for a trait.
+Genetic engineering|Deliberately adding, removing, or changing genes in a living thing.
+Genetically modified organism|A living thing given a changed set of genes through laboratory methods.|gmo
+Transgenic organism|A living thing that carries a gene taken from a different species.|transgenic
+Recombinant DNA|DNA made by joining pieces from different sources.
+Plasmid|A small ring of DNA in bacteria, often used to carry a new gene.
+Bt corn|Corn that produces a bacterial protein harmful to certain insect pests.
+Insulin|A hormone that lowers blood sugar. It is also produced as a medicine.
+In vitro fertilization|Joining egg and sperm in a laboratory dish, then placing the embryo in the uterus.|ivf
+Embryo|The early stage of development after an egg is fertilized.
+Cloning|Making a genetic copy of a cell or living thing.
+DNA fingerprinting|Comparing DNA band patterns to identify a person or check family relationships.|dna profiling`]
+];
+const CARDS=W.flatMap((s,i)=>s[0].split("\n").map(r=>{const [w,d,a]=r.split("|");return{w,d,a:a?a.split(","):[],l:i}}));
+const NOTES=[
+["Climate change affects people, farms, fisheries, and coasts in the Philippines.",
+"Mitigation deals with the causes of global warming. Adaptation deals with its effects.",
+"Individuals, schools, and communities can each take part in climate action.",
+"Renewable energy sources include sunlight, wind, water, underground heat, and biomass."],
+["ENSO is a natural cycle in the tropical Pacific that affects weather in the Philippines.",
+"Its two main phases, El Niño and La Niña, bring different rainfall patterns.",
+"Greenhouse gases trap some of Earth's heat.",
+"Human activities add more of these gases, which strengthens warming."],
+["Traditional biotechnology uses living microbes to make useful products, especially food.",
+"Examples include cheese, soy sauce, vinegar, and nata de coco.",
+"Different microbes help make different products.",
+"Cleanliness and suitable conditions matter during fermentation."],
+["Modern biotechnology works with cells and DNA, often in a laboratory.",
+"Examples include genetically modified organisms and in vitro fertilization.",
+"It is used in farming, medicine, and identification.",
+"Its benefits and risks are studied using scientific evidence."]
+];
+// lesson, question, options, correct index, why
+const Q=[
+[0,"What do wind turbines use to make electricity?",["moving air","burning coal","underground oil","table salt"],0,"Turbine blades are turned by the wind."],
+[0,"What does a carbon footprint measure?",["the size of a person's shoe","greenhouse gases released","the depth of the ocean","the number of trees in a town"],1,"It counts gases linked to a person, activity, or product."],
+[0,"Which habit helps reduce waste?",["burning plastic bags","throwing food away early","reusing containers","leaving lights switched on"],2,"Reusing items means less is thrown away."],
+[0,"Where do mangrove trees usually grow?",["on snowy mountains","in dry deserts","along muddy coasts","inside deep caves"],2,"Mangroves live where land meets salty water."],
+[1,"In which ocean does the ENSO cycle mainly happen?",["Arctic","Atlantic","Indian","Pacific"],3,"ENSO is centred on the tropical Pacific."],
+[1,"What do greenhouse gases trap?",["heat","sand","salt","sound"],0,"They hold some of Earth's heat."],
+[1,"Which agency issues weather advisories in the Philippines?",["PAGASA","a local bakery","a cooking club","the school canteen"],0,"PAGASA is the national weather agency."],
+[1,"Which of these is a greenhouse gas?",["argon","carbon dioxide","helium","neon"],1,"Carbon dioxide absorbs heat."],
+[2,"Which of these is a fermented product?",["rock salt","distilled water","soy sauce","fresh sand"],2,"Microbes help make soy sauce."],
+[2,"What are microorganisms?",["very large animals","tiny living things","kinds of rocks","weather patterns"],1,"Most are seen only with a microscope."],
+[2,"What is the main liquid used to make nata de coco?",["cooking oil","coconut water","seawater","fish sauce"],1,"Bacteria grow in the sweetened coconut water."],
+[2,"Which food is made from milk?",["cheese","vinegar","soy sauce","nata de coco"],0,"Cheese comes from clotted milk."],
+[3,"What does DNA carry?",["genetic instructions","electric current","weather reports","drinking water"],0,"DNA holds the instructions for traits."],
+[3,"What does the M in GMO stand for?",["measured","modified","mineral","motion"],1,"GMO means genetically modified organism."],
+[3,"What is in vitro fertilization used to help with?",["making cheese","forecasting storms","having a baby","cleaning water"],2,"It is a method of assisted reproduction."],
+[3,"Where is modern biotechnology work often done?",["in a laboratory","in a bus station","in a parking lot","in a movie house"],0,"It needs controlled equipment."]
+];
+const TF=[
+["Coal is a renewable source of energy.","FALSE. Coal is a fossil fuel."],
+["Mitigation focuses on reducing the causes of global warming.","TRUE"],
+["ENSO has a warm phase and a cool phase.","TRUE"],
+["Oxygen is the main gas that traps Earth's heat.","FALSE. Greenhouse gases such as water vapor and carbon dioxide trap heat."],
+["Yeast is a microorganism.","TRUE"],
+["Fermentation works without any living things in traditional food making.","FALSE. Microbes carry it out."],
+["A gene is a section of DNA.","TRUE"],
+["Modern biotechnology is used only in cooking.","FALSE. It is also used in farming and medicine."]
+];
+const ESSAY=[
+["Describe one effect of climate change that could reach your community. What can people do about it?","Stronger rains could flood streets near our homes. People can keep drains clear and follow local advisories so they are better prepared."],
+["Choose one fermented food you know. How do microbes help make it?","Yogurt is made with bacteria added to milk. The bacteria produce acid, which makes the milk thick and sour."],
+["Name one use of modern biotechnology. Why do you think it is helpful or needs care?","Modern biotechnology is used to make some medicines. It is helpful to patients, but it needs careful testing to make sure it is safe."]
+];
+const $=s=>document.querySelector(s), el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const store={get(){try{return JSON.parse(localStorage.getItem("known"))||[]}catch{return[]}},set(v){try{localStorage.setItem("known",JSON.stringify(v))}catch{}}};
+let known=new Set(store.get()),lesson=-1,mode=0,only=false,deck=[],i=0;
+const MODES=["Word first","Meaning first","Type the word"];
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9₀-₉]+/g," ").trim();
+function chips(box,names,get,set){box.replaceChildren(...names.map(([n,v])=>{const b=el("button",null,n);b.setAttribute("aria-pressed",get()===v);b.onclick=()=>{set(v);chips(box,names,get,set)};return b}))}
+function build(){deck=CARDS.filter(c=>(lesson<0||c.l===lesson)&&!(only&&known.has(c.w)));i=0;draw()}
+function draw(){
+ const pool=CARDS.filter(c=>lesson<0||c.l===lesson),k=pool.filter(c=>known.has(c.w)).length;
+ $("#known").textContent=`${k} of ${pool.length} words known`;$("#fill").style.width=100*k/pool.length+"%";
+ const st=$("#stage");st.replaceChildren();
+ if(!deck.length){$("#pos").textContent="No cards left";st.append(el("div","box","You marked every word here as known. Turn off “Hide words I know” or reset your progress to review them again."));$("#marks").hidden=true;return}
+ const c=deck[i];$("#pos").textContent=`Card ${i+1} of ${deck.length}`;$("#marks").hidden=false;
+ const col=`var(--l${c.l+1})`;
+ if(mode<2){
+  const wrap=el("div","flip"),b=el("button","inner");b.style.setProperty("--c",col);
+  const face=(isWord,back)=>{const f=el("span","face"+(back?" back":""));f.append(el("span","tag",L[c.l]),el("span",isWord?"word":"def",isWord?c.w:c.d),el("span","hint",back?"Tap to flip back":"Tap to flip"));return f};
+  const front=face(mode===0,false),rear=face(mode!==0,true);rear.setAttribute("aria-hidden","true");b.append(front,rear);
+  b.onclick=()=>{const t=b.classList.toggle("turned");front.setAttribute("aria-hidden",t);rear.setAttribute("aria-hidden",!t)};
+  wrap.append(b);st.append(wrap);
+ }else{
+  const f=el("form","type");f.style.setProperty("--c",col);
+  const inp=el("input");inp.id="answer";inp.autocomplete="off";inp.spellcheck=false;inp.setAttribute("aria-label","Your answer");inp.placeholder="TYPE THE WORD";
+  const out=el("p");out.setAttribute("role","status");const row=el("div","row"),ok=el("button","primary","Check"),show=el("button",null,"Show answer");show.type="button";row.append(inp,ok,show);
+  f.append(el("span","tag",L[c.l]),el("p","def",c.d),row,out);
+  f.onsubmit=e=>{e.preventDefault();const right=[c.w,...c.a].map(norm).includes(norm(inp.value));out.className=right?"good":"bad";out.textContent=right?`Correct: ${c.w.toUpperCase()}`:"Not yet. Check your spelling and try again."};
+  show.onclick=()=>{out.className="";out.textContent=`Answer: ${c.w.toUpperCase()}`};
+  st.append(f);
+ }
+}
+const move=d=>{if(deck.length){i=(i+d+deck.length)%deck.length;draw()}};
+$("#next").onclick=()=>move(1);$("#prev").onclick=()=>move(-1);
+function mark(v){const c=deck[i];if(!c)return;v?known.add(c.w):known.delete(c.w);store.set([...known]);if(v&&only){deck.splice(i,1);if(i>=deck.length)i=0;draw()}else move(1)}
+$("#got").onclick=()=>mark(true);$("#again").onclick=()=>mark(false);
+$("#shuffle").onclick=()=>{for(let j=deck.length-1;j>0;j--){const r=Math.random()*(j+1)|0;[deck[j],deck[r]]=[deck[r],deck[j]]}i=0;draw()};
+$("#only").onclick=e=>{only=!only;e.target.setAttribute("aria-pressed",only);build()};
+$("#reset").onclick=()=>{CARDS.filter(c=>lesson<0||c.l===lesson).forEach(c=>known.delete(c.w));store.set([...known]);build()};
+document.addEventListener("keydown",e=>{if($("#cards").hidden||e.target.tagName==="INPUT")return;if(e.key==="ArrowRight")move(1);if(e.key==="ArrowLeft")move(-1)});
+chips($("#lessons"),[["All lessons",-1],...L.map((n,j)=>[n,j])],()=>lesson,v=>{lesson=v;build()});
+chips($("#modes"),MODES.map((n,j)=>[n,j]),()=>mode,v=>{mode=v;draw()});
+// notes
+$("#notes").append(el("p","mut","Open a lesson and read the key ideas."),...L.map((n,j)=>{const d=el("details","box");d.open=j===0;d.style.borderTop=`10px solid var(--l${j+1})`;const u=el("ul");u.append(...NOTES[j].map(t=>el("li",null,t)));d.append(el("summary",null,n),u);return d}));
+// practice
+const P=$("#practice"),score=el("p","good","");score.setAttribute("role","status");let done=0,right=0;
+const quiz=el("div","panel");
+function makeQuiz(){done=right=0;score.textContent=`Answered 0 of ${Q.length}`;quiz.replaceChildren(...Q.map(([l,q,o,a,why],n)=>{const b=el("div","box"),ops=el("div","opts"),fb=el("p");fb.setAttribute("role","status");
+ const t=el("span","tag",L[l]);t.style.setProperty("--c",`var(--l${l+1})`);
+ ops.append(...o.map((x,k)=>{const bt=el("button",null,"ABCD"[k]+". "+x);bt.onclick=()=>{if(b.dataset.done)return;b.dataset.done=1;done++;if(k===a)right++;else bt.classList.add("wrong");ops.children[a].classList.add("right");[...ops.children].forEach(c=>c.disabled=true);
+ fb.className=k===a?"good":"bad";fb.textContent=(k===a?"Correct. ":`The answer is ${"ABCD"[a]}. `)+why;score.textContent=`Answered ${done} of ${Q.length}. Score: ${right}`};return bt}));
+ b.append(t,el("h3",null,`${n+1}. ${q}`),ops,fb);return b}))}
+const retry=el("button",null,"Start the quiz again");retry.onclick=makeQuiz;
+const reveal=(text,answer)=>{const b=el("div","box"),p=el("p",null,text),bt=el("button",null,"Show answer"),a=el("p",null,answer);a.hidden=true;bt.onclick=()=>{a.hidden=!a.hidden;bt.textContent=a.hidden?"Show answer":"Hide answer"};b.append(p,bt,a);return b};
+P.append(el("h2",null,"Quick quiz"),score,quiz,retry,
+ el("h2",null,"True or false"),el("p","mut","Decide, then check your answer."),...TF.map(([s,a])=>reveal(s,a)),
+ el("h2",null,"Think and explain"),el("p","mut","Answer in your own words, then compare with the sample."),...ESSAY.map(([q,a])=>reveal(q,"Sample answer: "+a)));
+makeQuiz();
+// tabs
+function tab(t,push){if(!["cards","notes","practice"].includes(t))t="cards";document.querySelectorAll("[role=tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));["cards","notes","practice"].forEach(s=>$("#"+s).hidden=s!==t);if(push)try{history.replaceState(null,"","#"+t)}catch{}}
+document.querySelectorAll("[role=tab]").forEach(b=>b.onclick=()=>tab(b.dataset.t,true));
+addEventListener("hashchange",()=>tab(location.hash.slice(1)));
+tab(location.hash.slice(1));build();
+</script>
+
+</body></html>

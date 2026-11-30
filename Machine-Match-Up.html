@@ -1,7 +1,4 @@
-<!doctype html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head>
-<body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Machine Match-Up</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
@@ -111,7 +108,13 @@ td.n{width:3ch;font-variant-numeric:tabular-nums}
 details{background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:8px 12px;text-align:left;width:100%}
 summary{cursor:pointer;font-weight:800}
 details ul{margin:8px 0 0;padding-left:20px}
+#play.solo .team{color:var(--ink)}
+#play.solo .team.active{box-shadow:none;border-color:var(--line)}
+#play.solo #turnClock,#play.solo #undoBtn{display:none}
+.modes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.modes button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 @media (max-width:760px){
+  .overlay.spot{position:fixed;inset:0;z-index:20;border-radius:0;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 12px)}
   #play{height:auto;min-height:100%}
   .scorebar{grid-template-columns:1fr 1fr}
   .clocks{grid-column:1/-1;grid-row:1;justify-content:center}
@@ -208,6 +211,14 @@ details ul{margin:8px 0 0;padding-left:20px}
       <li><b>Class size:</b> if each team has more than about 15 members, not everyone will get a turn. Let teammates who didn't flip give the explanation when their team scores a match.</li>
       <li><b>Preparation:</b> the cards use the key terms from all four days, so it also works as a unit review before the summative test.</li>
     </ul>
+    <h2>Single player (practice)</h2>
+    <p>One learner can review all 20 pairs alone. On the Play page, choose <b>Single player</b> before starting.</p>
+    <ul>
+      <li>Flip two cards at a time. After a match, say why the cards go together in one sentence.</li>
+      <li>There is no turn limit or game limit. The timer starts with the first card and pauses while a result is showing.</li>
+      <li>The goal is to match all 20 pairs in as few tries as possible. When two games have the same number of tries, the faster one ranks higher.</li>
+      <li>The best completed game is saved on that device when the browser allows it.</li>
+    </ul>
   </section>
 
   <section id="cards" class="doc" hidden>
@@ -246,9 +257,23 @@ const cardOf=id=>({pair:id>>1,side:id%2?'B':'A',text:PAIRS[id>>1][id%2]});
 const face=c=>{const pic=c.side==='A'&&ICONS[c.text];return '<div class="content'+(pic?' pic':'')+'">'+(pic||'')+'<p>'+esc(c.text)+'</p></div>';};
 const KEY='machine-match-up';
 function shuffle(){const a=[...Array(40).keys()];for(let i=39;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function fresh(names){return {phase:'intro',names:names||['Team A','Team B'],order:shuffle(),done:{},picks:[],stage:'ready',turn:0,score:[0,0],pairs:[0,0],game:540000,clock:15000,paused:false,winner:null,tieQ:0};}
+function fresh(names,mode){return {mode:mode||'team',tries:0,time:0,newBest:false,phase:'intro',names:names||['Team A','Team B'],order:shuffle(),done:{},picks:[],stage:'ready',turn:0,score:[0,0],pairs:[0,0],game:540000,clock:15000,paused:false,winner:null,tieQ:0};}
 let S=fresh(),history=[],sound=true,peek=false,armed=null,debrief=null,tab='play',last=Date.now(),audio=null,showAt=0,lastOverlay='';
 
+const BEST=KEY+'-best';
+let best=null;
+try{best=JSON.parse(localStorage.getItem(BEST))}catch(e){}
+const solo=()=>S.mode==='solo';
+const elapsed=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+function keepPair(){S.picks.forEach(i=>S.done[i]=0);S.pairs[0]++;}
+function finishSolo(){
+  S.picks=[];S.stage='ready';S.paused=false;S.phase='over';
+  if(Object.keys(S.done).length===40&&(!best||S.tries<best.tries||(S.tries===best.tries&&S.time<best.time))){
+    best={tries:S.tries,time:S.time};S.newBest=true;
+    try{localStorage.setItem(BEST,JSON.stringify(best))}catch(e){}
+  }
+  beep(660,.6);
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function beep(freq,len){if(!sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;g.gain.value=.15;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+len)}catch(e){}}
 const other=()=>S.names[1-S.turn];
@@ -269,6 +294,7 @@ function flip(i){
   if(S.stage==='ready'){S.stage='picking';S.clock=15000;}
   S.picks.push(i);beep(440,.07);
   if(S.picks.length===2){
+    if(solo())S.tries++;
     const [a,b]=S.picks.map(x=>cardOf(S.order[x]).pair);
     S.stage=a===b?'match':'nomatch';peek=false;showAt=Date.now()+750;
     setTimeout(()=>{beep(a===b?880:220,.25);render();},760);
@@ -276,7 +302,12 @@ function flip(i){
   render();
 }
 const ACT={
-  start(){const n=[0,1].map(i=>($('#name'+i).value.trim()||(i?'Team B':'Team A')));S=fresh(n);S.phase='play';history=[];debrief=null;last=Date.now();},
+  start(){const n=solo()?S.names:[0,1].map(i=>($('#name'+i).value.trim()||(i?'Team B':'Team A')));S=fresh(n,S.mode);S.phase='play';history=[];debrief=null;last=Date.now();},
+  modeteam(){if(S.phase==='intro')S.mode='team';},
+  modesolo(){if(S.phase!=='intro')return;if(!solo())S.names=[0,1].map(i=>($('#name'+i).value.trim()||(i?'Team B':'Team A')));S.mode='solo';},
+  next(){if(S.stage==='match')keepPair();S.picks=[];S.stage='ready';if(Object.keys(S.done).length===40)finishSolo();},
+  again(){S=fresh(S.names,'solo');S.phase='play';last=Date.now();},
+  menu(){S=fresh(S.names,S.mode);history=[];debrief=null;},
   turn(){if(!S.paused){S.stage='picking';S.clock=15000;}},
   good(){remember();S.score[S.turn]+=2;endTurn(true);},
   weak(){remember();S.score[S.turn]+=1;S.stage='steal';},
@@ -289,8 +320,9 @@ const ACT={
   sound(){sound=!sound;},
   full(){const d=document;try{const p=d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();p&&p.catch(()=>{})}catch(e){}},
   end(){if(armed!=='end'){arm('end');return;}armed=null;
+    if(solo()){if(S.stage==='match')keepPair();finishSolo();return;}
     if(S.stage==='match'){S.stage='ready';}finish();},
-  new(){if(S.phase!=='intro'&&armed!=='new'){arm('new');return;}armed=null;S=fresh(S.names);history=[];debrief=null;},
+  new(){if(S.phase!=='intro'&&armed!=='new'){arm('new');return;}armed=null;S=fresh(S.names,S.mode);history=[];debrief=null;},
   tienext(){S.tieQ=(S.tieQ+1)%TIEQ.length;},
   win0(){S.winner=0;S.phase='over';},
   win1(){S.winner=1;S.phase='over';},
@@ -302,6 +334,7 @@ function arm(a){armed=a;setTimeout(()=>{if(armed===a){armed=null;render();}},350
 const btn=(act,label,primary)=>'<button data-act="'+act+'"'+(primary?' class="primary"':'')+'>'+esc(label)+'</button>';
 const mmss=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 function decision(){
+  if(solo())return S.stage==='match'?btn('next','Keep going',true):S.stage==='nomatch'?btn('next','Flip back',true):'';
   const t=S.names[S.turn];
   if(S.stage==='match')return btn('good','Correct explanation: '+t+' +2',true)+btn('weak','Wrong or missing: '+t+' +1');
   if(S.stage==='steal')return btn('steal',other()+' explains correctly: +1',true)+btn('nosteal','No steal');
@@ -309,7 +342,14 @@ function decision(){
   return '';
 }
 function overlayHTML(){
-  if(S.phase==='intro')return '<div class="panel box"><h2>Ready for the team battle?</h2><p>Flip two cards. A match earns 1 point, and a correct one-sentence explanation earns 1 more. Each turn lasts 15 seconds and the game lasts 9 minutes.</p><div class="names">'+[0,1].map(i=>'<label>'+(i?'Second':'First')+' team name<input id="name'+i+'" maxlength="18" value="'+esc(S.names[i])+'"></label>').join('')+'</div><div class="row">'+btn('start','Shuffle cards and start',true)+'</div></div>';
+  const modes='<div class="modes" role="group" aria-label="Game mode">'+[['modeteam','Team battle',!solo()],['modesolo','Single player',solo()]].map(m=>'<button data-act="'+m[0]+'" aria-pressed="'+m[2]+'">'+m[1]+'</button>').join('')+'</div>';
+  const bestLine=best?'Best on this device: '+best.tries+' tries in '+elapsed(best.time)+'.':'';
+  if(S.phase==='intro'&&solo())return '<div class="panel box">'+modes+'<h2>Ready to practice?</h2><p>Match all 20 pairs in as few tries as you can. There is no turn limit. The timer starts with your first card and pauses while a result is showing.</p>'+(bestLine?'<p><b>'+bestLine+'</b></p>':'')+'<div class="row">'+btn('start','Shuffle cards and start',true)+'</div></div>';
+  if(solo()&&S.phase==='over'){
+    const n=S.pairs[0];
+    return '<div class="panel box"><h2>'+(n===20?'All 20 pairs matched!':'You matched '+n+' of 20 pairs')+'</h2><p><b>'+S.tries+(S.tries===1?' try':' tries')+', time '+elapsed(S.time)+'</b></p>'+(S.newBest?'<p>That is your new best!</p>':bestLine?'<p>'+bestLine+'</p>':'')+'<div class="row">'+btn('again','Play again',true)+btn('menu','Change mode')+'</div></div>';
+  }
+  if(S.phase==='intro')return '<div class="panel box">'+modes+'<h2>Ready for the team battle?</h2><p>Flip two cards. A match earns 1 point, and a correct one-sentence explanation earns 1 more. Each turn lasts 15 seconds and the game lasts 9 minutes.</p><div class="names">'+[0,1].map(i=>'<label>'+(i?'Second':'First')+' team name<input id="name'+i+'" maxlength="18" value="'+esc(S.names[i])+'"></label>').join('')+'</div><div class="row">'+btn('start','Shuffle cards and start',true)+'</div></div>';
   if(S.phase==='tie')return '<div class="panel box"><h2>It\'s a tie at '+S.score[0]+' points!</h2><p>Tie-breaker: the first team to answer correctly wins.</p><h3>'+TIEQ[S.tieQ][0]+'</h3><details><summary>Show answer (suggested question)</summary><p>'+TIEQ[S.tieQ][1]+'</p></details><div class="row">'+btn('win0',S.names[0]+' wins',true)+btn('win1',S.names[1]+' wins',true)+btn('tienext','Another question')+'</div></div>';
   if(S.phase==='over'){
     let h='<div class="panel box"><h2>'+esc(S.names[S.winner])+' wins!</h2><p><b>'+esc(S.names[0])+': '+S.score[0]+' points, '+esc(S.names[1])+': '+S.score[1]+' points</b></p>'+(S.score[0]===S.score[1]?'<p>Won on the tie-breaker question.</p>':'');
@@ -319,7 +359,7 @@ function overlayHTML(){
   if(S.paused)return '<div class="panel box"><h2>Game paused</h2><div class="row">'+btn('pause','Resume game',true)+'</div></div>';
   if(S.stage==='timeout')return '<div class="panel box"><h2>Time\'s up!</h2><p>'+esc(S.names[S.turn])+' used all 15 seconds.</p><div class="row">'+decision()+'</div></div>';
   if(['match','nomatch','steal'].includes(S.stage)&&!peek&&Date.now()>=showAt){
-    const head=S.stage==='match'?'It\'s a match! Explain why in one sentence.':S.stage==='steal'?other()+', can you steal the bonus point?':'Not a match. Remember where they are!';
+    const head=S.stage==='match'?'It\'s a match! '+(solo()?'Say':'Explain')+' why in one sentence.':S.stage==='steal'?other()+', can you steal the bonus point?':'Not a match. Remember where they are!';
     return '<div class="panel"><h2>'+esc(head)+'</h2><div class="pairbig">'+S.picks.map(i=>{const c=cardOf(S.order[i]);return '<div class="bigcard side'+c.side+'"><small>Card '+(i+1)+' · side '+c.side+'</small>'+face(c)+'</div>';}).join('')+'</div><div class="row">'+decision()+btn('peek','See the board')+'</div></div>';
   }
   return '';
@@ -340,11 +380,16 @@ function render(){
     el.setAttribute('aria-label','Card '+(i+1)+(gone?', matched':up?', '+c.text:', face down'));
   }
   [0,1].forEach(t=>{const el=$('#team'+t);el.querySelector('b').textContent=S.names[t];el.querySelector('span').textContent=S.pairs[t]+(S.pairs[t]===1?' pair':' pairs');el.querySelector('.pts').textContent=S.score[t];el.classList.toggle('active',S.phase==='play'&&S.turn===t);});
+  $('#play').classList.toggle('solo',solo());
+  if(solo())[['Pairs found','out of 20',S.pairs[0]],['Tries','two cards each',S.tries]].forEach((v,t)=>{const el=$('#team'+t);el.querySelector('b').textContent=v[0];el.querySelector('span').textContent=v[1];el.querySelector('.pts').textContent=v[2];el.classList.remove('active');});
   clocks();
   const play=S.phase==='play';
   let msg='',actions='';
   if(S.phase==='intro')msg='20 pairs are hidden behind 40 cards.';
-  else if(play){
+  else if(play&&solo()){
+    msg=S.paused?'Paused.':S.stage==='ready'?'Pick two cards.':S.stage==='picking'?'Pick one more card.':S.stage==='match'?'It\'s a match!':'Not a match.';
+    if(peek&&!S.paused&&S.stage!=='picking'&&S.stage!=='ready')actions=decision()+btn('peek','Show the two cards');
+  }else if(play){
     const t=S.names[S.turn];
     if(S.stage==='ready'){msg=t+"'s turn. Send up the next player.";actions=btn('turn','Start 15-second turn',true);}
     else if(S.stage==='picking')msg=t+': call out '+(S.picks.length?'one more number.':'two numbers.');
@@ -362,6 +407,7 @@ function render(){
     if(same)ov.querySelectorAll('details').forEach((d,k)=>d.open=!!open[k]);
   }
   ov.hidden=!o;
+  ov.classList.toggle('spot',o.startsWith('<div class="panel">'));
   $('#pauseBtn').textContent=S.paused?'Resume':'Pause';$('#pauseBtn').disabled=!play;
   $('#undoBtn').disabled=!history.length;
   $('#soundBtn').textContent=sound?'Sound on':'Sound off';
@@ -370,6 +416,8 @@ function render(){
   save();
 }
 function clocks(){
+  $('#gameClock span').textContent=solo()?'Time':'Game';
+  if(solo()){$('#gameClock b').textContent=elapsed(S.time);$('#gameClock').classList.remove('low');return;}
   $('#gameClock b').textContent=mmss(S.game);
   $('#turnClock b').textContent=Math.ceil(Math.max(0,S.clock)/1000);
   $('#gameClock').classList.toggle('low',S.game<=60000);
@@ -384,6 +432,10 @@ function tick(){
     return;
   }
   if(S.phase!=='play'||S.paused)return;
+  if(solo()){
+    if((S.stage==='ready'||S.stage==='picking')&&(S.tries||S.picks.length)){const was=S.time;S.time+=dt;clocks();if(Math.floor(was/1000)!==Math.floor(S.time/1000))save();}
+    return;
+  }
   const g=S.game,c=S.clock;
   if(S.game>0)S.game=Math.max(0,S.game-dt);
   if(S.stage==='picking')S.clock=Math.max(0,S.clock-dt);
@@ -413,7 +465,7 @@ document.addEventListener('click',e=>{
 });
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 $('#key').innerHTML=GROUPS.map(([name,a,b])=>'<h3>'+name+'</h3><div class="scroll"><table><tr><th>#</th><th>Card A</th><th>Card B (match)</th></tr>'+PAIRS.slice(a,b).map((p,k)=>'<tr><td class="n">'+(a+k+1)+'</td><td><div class="keycell sideA">'+(ICONS[p[0]]||'')+'<span>'+p[0]+'</span></div></td><td><div class="keycell sideB">'+p[1]+'</div></td></tr>').join('')+'</table></div>').join('');
-try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.order&&v.order.length===40){S=v;if(S.phase==='play')S.paused=true;}}catch(e){}
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.order&&v.order.length===40){S=Object.assign(fresh(),v);if(S.phase==='play')S.paused=true;}}catch(e){}
 buildBoard();
 show(location.hash.slice(1));
 setInterval(tick,200);

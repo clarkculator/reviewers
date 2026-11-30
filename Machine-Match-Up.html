@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head>
+<body>
+<title>Machine Match-Up</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: one-screen game (score bar, 8x5 card wall, action bar); guide and answer key scroll */
+:root{
+  --bg:#eef1f4; --surface:#fff; --ink:#1c2742; --muted:#56617a; --line:#cfd6e0; --dot:#c3ccd8;
+  --accent:#1c2742; --on-accent:#fff; --team0:#c2362f; --team1:#12795a;
+  --back:#2d3d63; --back-ink:#fff;
+  --cardA:#ffe08a; --cardB:#a9dcf5; --card-ink:#17203a;
+  --display:"Lilita One","Trebuchet MS",sans-serif; --body:"Nunito","Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111727; --surface:#1b2338; --ink:#eef2fa; --muted:#a9b4cc; --line:#323d5a; --dot:#2a3450;
+  --accent:#ffd45c; --on-accent:#17203a; --team0:#ff8078; --team1:#55d3a8;
+  --back:#42558a; --back-ink:#fff; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111727; --surface:#1b2338; --ink:#eef2fa; --muted:#a9b4cc; --line:#323d5a; --dot:#2a3450;
+  --accent:#ffd45c; --on-accent:#17203a; --team0:#ff8078; --team1:#55d3a8;
+  --back:#42558a; --back-ink:#fff; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.5 var(--body)}
+.app{height:100%;display:flex;flex-direction:column;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;padding-block:8px}
+h1,h2,h3{font-family:var(--display);font-weight:400;text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:1.6rem;letter-spacing:.01em}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+button{font:800 .95rem var(--body);color:var(--ink);background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:7px 14px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ink)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #f08a24;outline-offset:2px}
+button:disabled{cursor:default;opacity:.45}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+nav button{border-color:transparent;background:transparent}
+nav button[aria-current="page"]{background:var(--accent);color:var(--on-accent)}
+main{flex:1;min-height:0;overflow:auto}
+
+/* game */
+#play{height:100%;min-height:540px;display:flex;flex-direction:column;gap:8px;padding-bottom:10px}
+.scorebar{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch}
+.team{background:var(--surface);border:3px solid var(--line);border-radius:14px;padding:4px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.team.t0{color:var(--team0)} .team.t1{color:var(--team1);flex-direction:row-reverse}
+.team.t1 .who{text-align:right}
+.team.active{border-color:currentColor;box-shadow:0 0 0 3px currentColor inset}
+.who{min-width:0}
+.who b{display:block;font:400 1.35rem/1.2 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who span{color:var(--muted);font-size:.8rem;font-weight:700}
+.pts{font:400 2.8rem/1 var(--display);font-variant-numeric:tabular-nums}
+.clocks{display:flex;gap:8px}
+.clock{background:var(--surface);border-radius:14px;padding:4px 14px;text-align:center;min-width:92px;display:flex;flex-direction:column;justify-content:center}
+.clock span{font-size:.7rem;font-weight:800;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.clock b{font:400 2rem/1.1 var(--display);font-variant-numeric:tabular-nums}
+.clock.low b{color:var(--team0)}
+.stage{position:relative;flex:1;min-height:0;background:radial-gradient(var(--dot) 2.5px,transparent 3px) 0 0/22px 22px;border-radius:14px}
+#board{position:absolute;inset:6px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:7px}
+.card{position:relative;padding:0;border:0;background:none;border-radius:9px;perspective:700px;min-width:0;min-height:0}
+.card:disabled{opacity:1}
+.inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s}
+.card.up .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;container-type:size}
+.back{background:var(--back);color:var(--back-ink);box-shadow:0 3px 0 rgba(0,0,0,.25);font-family:var(--display);font-weight:400}
+.back::before{content:"";position:absolute;top:0;width:34%;height:9%;background:rgba(255,255,255,.35);border-radius:0 0 4px 4px}
+.back span{font-size:46cqmin}
+.card:not(:disabled):hover .back{filter:brightness(1.2)}
+.front{transform:rotateY(180deg)}
+.sideA{background:var(--cardA);color:var(--card-ink)}
+.sideB{background:var(--cardB);color:var(--card-ink)}
+.content{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqh;width:100%;height:100%;padding:5cqmin;text-align:center}
+.content svg{width:100%;height:62cqh;flex:none}
+.content p{margin:0;font-weight:800;line-height:1.12;font-size:min(13cqw,17cqh);overflow-wrap:anywhere}
+.content.pic p{font-size:min(13cqw,18cqh)}
+.card.gone{visibility:visible;border:2px dashed var(--line);color:var(--muted);font:800 .8rem var(--body)}
+.card.gone .inner{display:none}
+.overlay{position:absolute;inset:0;z-index:3;display:flex;overflow:auto;background:color-mix(in srgb,var(--bg) 95%,transparent);border-radius:14px;padding:12px}
+.panel{margin:auto;width:min(820px,100%);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.panel.box{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:18px;width:min(620px,100%)}
+.panel h2{font-size:clamp(1.5rem,4vh,2.3rem)}
+.panel p{margin:0;max-width:60ch}
+.pairbig{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
+.bigcard{border-radius:16px;container-type:size;height:clamp(150px,36vh,300px);position:relative}
+.bigcard .content{padding:7cqmin}
+.bigcard .content p{font-size:min(9.5cqw,14cqh)}
+.bigcard small{position:absolute;top:6px;left:10px;font:800 .8rem var(--body)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.row button{font-size:1.05rem;padding:10px 18px}
+.names{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.names label{display:flex;flex-direction:column;text-align:left;font-size:.8rem;font-weight:800}
+input{font:700 1rem var(--body);padding:7px 10px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:200px;max-width:100%}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#msg{font-weight:800;font-size:1.05rem;flex:1 1 280px;min-width:0}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.tools button{padding:5px 10px;font-size:.85rem}
+
+/* reading pages */
+.doc{max-width:760px;margin:0 auto;padding-block:12px 48px}
+.doc h2{font-size:1.5rem;margin:28px 0 8px}
+.doc h3{font-size:1.15rem;margin:18px 0 6px}
+.doc li{margin-bottom:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--surface);border-radius:10px;overflow:hidden}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:middle}
+th{font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+td.n{width:3ch;font-variant-numeric:tabular-nums}
+.keycell{border-radius:8px;padding:4px 10px;display:flex;align-items:center;gap:10px;font-weight:800;line-height:1.3}
+.keycell svg{width:62px;height:46px;flex:none}
+details{background:var(--surface);border:2px solid var(--line);border-radius:10px;padding:8px 12px;text-align:left;width:100%}
+summary{cursor:pointer;font-weight:800}
+details ul{margin:8px 0 0;padding-left:20px}
+@media (max-width:760px){
+  #play{height:auto;min-height:100%}
+  .scorebar{grid-template-columns:1fr 1fr}
+  .clocks{grid-column:1/-1;grid-row:1;justify-content:center}
+  .clock{flex:1}
+  .pts{font-size:2.1rem}
+  .who b{font-size:1.05rem}
+  .stage{flex:none;height:620px}
+  #board{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:5px}
+  .pairbig{grid-template-columns:1fr}
+  .bigcard{height:170px}
+}
+@media (prefers-reduced-motion:reduce){.inner{transition:none}}
+</style>
+
+<div class="app">
+<header>
+  <h1>Machine Match-Up</h1>
+  <nav aria-label="Pages">
+    <button data-tab="play">Play</button>
+    <button data-tab="guide">Lesson guide</button>
+    <button data-tab="cards">Answer key</button>
+  </nav>
+</header>
+<main>
+  <section id="play">
+    <div class="scorebar">
+      <div class="team t0" id="team0"><div class="who"><b></b><span></span></div><div class="pts">0</div></div>
+      <div class="clocks">
+        <div class="clock" id="gameClock"><span>Game</span><b>9:00</b></div>
+        <div class="clock" id="turnClock"><span>Turn</span><b>15</b></div>
+      </div>
+      <div class="team t1" id="team1"><div class="who"><b></b><span></span></div><div class="pts">0</div></div>
+    </div>
+    <div class="stage">
+      <div id="board"></div>
+      <div class="overlay" id="overlay" hidden></div>
+    </div>
+    <div class="bar">
+      <div id="msg" aria-live="polite"></div>
+      <div class="row" id="actions"></div>
+      <div class="tools">
+        <button id="pauseBtn" data-act="pause">Pause</button>
+        <button id="undoBtn" data-act="undo">Undo score</button>
+        <button id="soundBtn" data-act="sound">Sound on</button>
+        <button data-act="full">Full screen</button>
+        <button id="endBtn" data-act="end">End game</button>
+        <button id="newBtn" data-act="new">New game</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="guide" class="doc" hidden>
+    <h2>Activity: Machine Match-Up (13 min)</h2>
+    <p>20 pairs (40 cards) covering the whole unit. Two teams play on one class board, members take turns, and the highest score wins.</p>
+    <div class="scroll"><table>
+      <tr><th>Time</th><th>Part</th></tr>
+      <tr><td>1 min</td><td>Setup (cards are already posted before class)</td></tr>
+      <tr><td>9 min</td><td>Play</td></tr>
+      <tr><td>3 min</td><td>Debrief</td></tr>
+    </table></div>
+    <h2>Setup (1 min)</h2>
+    <ol>
+      <li>Before class, tape the 40 cards face down on the board in a 5 x 8 grid. Number the back of each card from 1 to 40.</li>
+      <li>Divide the class into Team A and Team B. Each team picks a Scorekeeper and lines up in turn order.</li>
+    </ol>
+    <p>Print Card A and Card B on different colors so learners can tell the sides apart.</p>
+    <h2>How to play (9 min)</h2>
+    <ol>
+      <li>Teams alternate turns. One member comes up on each turn.</li>
+      <li>On your turn, call out two numbers and flip those cards for everyone to see.</li>
+      <li><b>Match:</b> explain why in one sentence. The team earns 1 point for the match and 1 bonus point for a correct explanation. The pair is removed and given to your Scorekeeper.</li>
+      <li><b>No match:</b> flip both cards back face down and sit down. The turn passes to the other team.</li>
+      <li>Each member takes one turn at a time and goes back to the end of the line. Everyone should get a turn before anyone goes twice.</li>
+      <li>The game ends when all 20 pairs are matched or when time is up. The team with the most points wins.</li>
+    </ol>
+    <h2>Rules</h2>
+    <ul>
+      <li>Each turn has a 15-second limit.</li>
+      <li>Spotters (teammates not at the board) help remember where the cards are, but only the player on the turn flips and explains.</li>
+      <li>A wrong or missing explanation earns only 1 point. The other team can steal the bonus point with a correct explanation.</li>
+      <li>Tie-breaker: one bonus question from the lesson. The first team to answer correctly wins.</li>
+    </ul>
+    <p><b>Max points:</b> 20 pairs x 2 points = 40 points available.</p>
+    <h2>Debrief (3 min)</h2>
+    <ol>
+      <li>Announce the winning team.</li>
+      <li>Ask: "Which machine was the hardest to match? Why?" and "Which cards are compound machines? What simple machines are inside them?"</li>
+      <li>Clarify the commonly mixed-up machines (wedge, screw, inclined plane).</li>
+    </ol>
+    <h2>Teacher tips</h2>
+    <ul>
+      <li><b>Time:</b> at 15 seconds per turn, 9 minutes allows roughly 30 to 36 turns, which is usually enough to match most of the pairs, though it may not finish. That is fine: the team with the most points when time is up wins.</li>
+      <li><b>Board space:</b> 40 cards need room. If your board is small, use two rows of tables or the floor in front of the class, or paste the cards on 4 to 5 sheets of manila paper.</li>
+      <li><b>Class size:</b> if each team has more than about 15 members, not everyone will get a turn. Let teammates who didn't flip give the explanation when their team scores a match.</li>
+      <li><b>Preparation:</b> the cards use the key terms from all four days, so it also works as a unit review before the summative test.</li>
+    </ul>
+  </section>
+
+  <section id="cards" class="doc" hidden>
+    <h2>Answer key: all 20 pairs</h2>
+    <p>For the teacher. Keep this page off the projector during the game.</p>
+    <div id="key"></div>
+  </section>
+</main>
+</div>
+
+<script>
+const OUT='stroke="#17203a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+const svg=b=>'<svg viewBox="0 0 120 90" aria-hidden="true"><g '+OUT+' fill="none">'+b+'</g></svg>';
+const ICONS={
+ Seesaw:svg('<path d="M6 80H114"/><path d="M60 55L44 80H76Z" fill="#f08a24"/><path d="M10 68L110 42" stroke-width="10"/><path d="M10 68L110 42" stroke="#d9a066" stroke-width="5"/><circle cx="20" cy="40" r="9" fill="#ffd9b3"/><path d="M20 49V64" stroke="#c2362f" stroke-width="9"/><circle cx="100" cy="14" r="9" fill="#ffd9b3"/><path d="M100 23V40" stroke="#12795a" stroke-width="9"/>'),
+ Ramp:svg('<path d="M8 80H112V22Z" fill="#d9a066"/><g transform="translate(52 56) rotate(-29)"><rect x="-14" y="-27" width="28" height="26" rx="3" fill="#f08a24"/><path d="M-14 -16H14"/></g><path d="M18 52L40 40M30 38L41 39L36 49"/>'),
+ Axe:svg('<path d="M28 78L82 18" stroke-width="13"/><path d="M28 78L82 18" stroke="#c98a4b" stroke-width="8"/><path d="M62 18L80 4Q108 10 106 44L86 40Z" fill="#c6ced9"/><path d="M88 11Q101 20 100 35" stroke="#fff"/><rect x="54" y="66" width="54" height="18" rx="8" fill="#b97a45"/><ellipse cx="101" cy="75" rx="6" ry="8" fill="#e8c18c"/>'),
+ "Jar lid":svg('<rect x="32" y="40" width="56" height="46" rx="10" fill="#e9f7fd"/><rect x="40" y="31" width="40" height="10" fill="#e9f7fd"/><path d="M40 36L80 33"/><rect x="34" y="7" width="52" height="17" rx="5" fill="#c2362f"/><path d="M45 9V22M55 9V22M65 9V22M75 9V22" stroke-width="2"/><path d="M96 14Q112 26 96 36M96 36L98 27M96 36L106 36"/><rect x="43" y="52" width="34" height="20" rx="4" fill="#ffd45c"/>'),
+ Doorknob:svg('<rect x="26" y="4" width="68" height="82" rx="3" fill="#c98a4b"/><rect x="36" y="13" width="34" height="26" rx="2"/><rect x="36" y="52" width="34" height="26" rx="2"/><circle cx="77" cy="47" r="13" fill="#ffd45c"/><circle cx="73" cy="43" r="3" fill="#fff" stroke="none"/><path d="M98 36Q112 47 98 60M98 60L99 51M98 60L108 59"/>'),
+ Flagpole:svg('<path d="M32 84V13" stroke-width="7"/><path d="M18 85H48"/><circle cx="40" cy="12" r="8" fill="#c6ced9"/><circle cx="40" cy="12" r="1.5"/><path d="M48 12V74M32 12V74" stroke-width="1.5"/><path d="M48 24Q66 16 80 24T110 24V54Q94 62 80 54T48 54Z" fill="#c2362f"/><circle cx="76" cy="39" r="7" fill="#ffd45c"/>'),
+ Scissors:svg('<path d="M44 62L100 10L66 54Z" fill="#c6ced9"/><path d="M76 62L20 10L54 54Z" fill="#dde3ea"/><circle cx="35" cy="72" r="12" stroke-width="12"/><circle cx="35" cy="72" r="12" stroke="#c2362f" stroke-width="7"/><circle cx="85" cy="72" r="12" stroke-width="12"/><circle cx="85" cy="72" r="12" stroke="#c2362f" stroke-width="7"/><circle cx="60" cy="47" r="4" fill="#ffd45c"/>'),
+ Wheelbarrow:svg('<path d="M6 26L38 46M82 56L70 80M62 54L96 52" stroke-width="5"/><path d="M22 24H100L82 56H42Z" fill="#12795a"/><path d="M34 24Q48 6 62 18Q80 4 90 24Z" fill="#b97a45"/><path d="M82 54L94 68"/><circle cx="95" cy="70" r="14" fill="#56617a"/><circle cx="95" cy="70" r="4" fill="#c6ced9"/>'),
+ "Can opener":svg('<path d="M56 38L12 70M64 46L28 82" stroke-width="13"/><path d="M56 38L12 70M64 46L28 82" stroke="#c2362f" stroke-width="8"/><rect x="50" y="22" width="30" height="30" rx="8" fill="#c6ced9"/><circle cx="76" cy="52" r="10" fill="#dde3ea"/><circle cx="76" cy="52" r="2.5"/><path d="M68 26L86 12" stroke-width="6"/><rect x="76" y="4" width="34" height="13" rx="6" transform="rotate(30 93 10)" fill="#ffd45c"/><rect x="86" y="58" width="28" height="26" rx="3" fill="#dde3ea"/><path d="M86 66H114M86 76H114"/>'),
+ Bicycle:svg('<circle cx="27" cy="60" r="22" stroke-width="5"/><circle cx="93" cy="60" r="22" stroke-width="5"/><path d="M27 60L45 33H81L60 60ZM45 33L60 60M81 33L93 60" stroke="#c2362f" stroke-width="5"/><path d="M45 33L41 24M33 23H49M81 33L77 17L88 15"/><circle cx="60" cy="60" r="8" fill="#ffd45c"/><path d="M60 60L68 72M63 73H74"/>')
+};
+const PAIRS=[
+["Seesaw","Lever"],["Ramp","Inclined plane"],["Axe","Wedge"],["Jar lid","Screw"],["Doorknob","Wheel and axle"],["Flagpole","Fixed pulley"],
+["Fulcrum","The point where a lever rests or pivots"],["Pulley","A wheel with a rope in a groove"],["Movable pulley","Reduces the force needed"],["Axle","The small rod at the center of the wheel"],["Force","A push or a pull"],["Work","Force that moves an object over a distance"],["Simple machine","A tool with few or no moving parts that makes work easier"],["Effort","The force you apply to move the load"],["Load","The object being moved"],
+["Compound machine","Two or more simple machines working together"],["Scissors","Lever + Wedge"],["Wheelbarrow","Lever + Wheel and axle"],["Can opener","Lever + Wheel and axle + Wedge"],["Bicycle","Wheel and axle + Lever + Pulley"]];
+const GROUPS=[["Simple machines and examples",0,6],["Key terms",6,15],["Compound machines",15,20]];
+const TIEQ=[["Which two simple machines make up a wheelbarrow?","Lever and wheel and axle"],["What is the point where a lever rests or pivots?","The fulcrum"],["What kind of pulley is used on a flagpole?","A fixed pulley"],["Which three simple machines are in a can opener?","Lever, wheel and axle, and wedge"],["What do we call the force you apply to move the load?","Effort"]];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cardOf=id=>({pair:id>>1,side:id%2?'B':'A',text:PAIRS[id>>1][id%2]});
+const face=c=>{const pic=c.side==='A'&&ICONS[c.text];return '<div class="content'+(pic?' pic':'')+'">'+(pic||'')+'<p>'+esc(c.text)+'</p></div>';};
+const KEY='machine-match-up';
+function shuffle(){const a=[...Array(40).keys()];for(let i=39;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function fresh(names){return {phase:'intro',names:names||['Team A','Team B'],order:shuffle(),done:{},picks:[],stage:'ready',turn:0,score:[0,0],pairs:[0,0],game:540000,clock:15000,paused:false,winner:null,tieQ:0};}
+let S=fresh(),history=[],sound=true,peek=false,armed=null,debrief=null,tab='play',last=Date.now(),audio=null,showAt=0,lastOverlay='';
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function beep(freq,len){if(!sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;g.gain.value=.15;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+len)}catch(e){}}
+const other=()=>S.names[1-S.turn];
+const remember=()=>{history.push(JSON.stringify(S));if(history.length>60)history.shift();};
+
+function finish(){
+  S.picks=[];S.stage='ready';S.paused=false;
+  if(S.score[0]===S.score[1]){S.phase='tie';}else{S.phase='over';S.winner=S.score[0]>S.score[1]?0:1;}
+  beep(660,.6);
+}
+function endTurn(matched){
+  if(matched){S.picks.forEach(i=>S.done[i]=S.turn);S.pairs[S.turn]++;}
+  S.picks=[];S.stage='ready';S.clock=15000;S.turn=1-S.turn;
+  if(Object.keys(S.done).length===40||S.game<=0)finish();
+}
+function flip(i){
+  if(S.phase!=='play'||S.paused||S.done[i]!==undefined||S.picks.includes(i)||!['ready','picking'].includes(S.stage))return;
+  if(S.stage==='ready'){S.stage='picking';S.clock=15000;}
+  S.picks.push(i);beep(440,.07);
+  if(S.picks.length===2){
+    const [a,b]=S.picks.map(x=>cardOf(S.order[x]).pair);
+    S.stage=a===b?'match':'nomatch';peek=false;showAt=Date.now()+750;
+    setTimeout(()=>{beep(a===b?880:220,.25);render();},760);
+  }
+  render();
+}
+const ACT={
+  start(){const n=[0,1].map(i=>($('#name'+i).value.trim()||(i?'Team B':'Team A')));S=fresh(n);S.phase='play';history=[];debrief=null;last=Date.now();},
+  turn(){if(!S.paused){S.stage='picking';S.clock=15000;}},
+  good(){remember();S.score[S.turn]+=2;endTurn(true);},
+  weak(){remember();S.score[S.turn]+=1;S.stage='steal';},
+  steal(){remember();S.score[1-S.turn]+=1;endTurn(true);},
+  nosteal(){remember();endTurn(true);},
+  pass(){remember();endTurn(false);},
+  peek(){peek=!peek;},
+  pause(){S.paused=!S.paused;},
+  undo(){if(!history.length)return;const g=S.game;S=JSON.parse(history.pop());S.game=g;S.paused=false;peek=false;showAt=0;debrief=null;},
+  sound(){sound=!sound;},
+  full(){const d=document;try{const p=d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen();p&&p.catch(()=>{})}catch(e){}},
+  end(){if(armed!=='end'){arm('end');return;}armed=null;
+    if(S.stage==='match'){S.stage='ready';}finish();},
+  new(){if(S.phase!=='intro'&&armed!=='new'){arm('new');return;}armed=null;S=fresh(S.names);history=[];debrief=null;},
+  tienext(){S.tieQ=(S.tieQ+1)%TIEQ.length;},
+  win0(){S.winner=0;S.phase='over';},
+  win1(){S.winner=1;S.phase='over';},
+  debrief(){debrief={left:180000,run:true};},
+  dpause(){debrief.run=!debrief.run;}
+};
+function arm(a){armed=a;setTimeout(()=>{if(armed===a){armed=null;render();}},3500);}
+
+const btn=(act,label,primary)=>'<button data-act="'+act+'"'+(primary?' class="primary"':'')+'>'+esc(label)+'</button>';
+const mmss=ms=>{const s=Math.ceil(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
+function decision(){
+  const t=S.names[S.turn];
+  if(S.stage==='match')return btn('good','Correct explanation: '+t+' +2',true)+btn('weak','Wrong or missing: '+t+' +1');
+  if(S.stage==='steal')return btn('steal',other()+' explains correctly: +1',true)+btn('nosteal','No steal');
+  if(S.stage==='nomatch'||S.stage==='timeout')return btn('pass','Flip back, pass to '+other(),true);
+  return '';
+}
+function overlayHTML(){
+  if(S.phase==='intro')return '<div class="panel box"><h2>Ready for the team battle?</h2><p>Flip two cards. A match earns 1 point, and a correct one-sentence explanation earns 1 more. Each turn lasts 15 seconds and the game lasts 9 minutes.</p><div class="names">'+[0,1].map(i=>'<label>'+(i?'Second':'First')+' team name<input id="name'+i+'" maxlength="18" value="'+esc(S.names[i])+'"></label>').join('')+'</div><div class="row">'+btn('start','Shuffle cards and start',true)+'</div></div>';
+  if(S.phase==='tie')return '<div class="panel box"><h2>It\'s a tie at '+S.score[0]+' points!</h2><p>Tie-breaker: the first team to answer correctly wins.</p><h3>'+TIEQ[S.tieQ][0]+'</h3><details><summary>Show answer (suggested question)</summary><p>'+TIEQ[S.tieQ][1]+'</p></details><div class="row">'+btn('win0',S.names[0]+' wins',true)+btn('win1',S.names[1]+' wins',true)+btn('tienext','Another question')+'</div></div>';
+  if(S.phase==='over'){
+    let h='<div class="panel box"><h2>'+esc(S.names[S.winner])+' wins!</h2><p><b>'+esc(S.names[0])+': '+S.score[0]+' points, '+esc(S.names[1])+': '+S.score[1]+' points</b></p>'+(S.score[0]===S.score[1]?'<p>Won on the tie-breaker question.</p>':'');
+    if(!debrief)return h+'<div class="row">'+btn('debrief','Start 3-minute debrief',true)+btn('new',armed==='new'?'Tap again to reset':'New game')+'</div></div>';
+    return h+'<div class="clock"><span>Debrief</span><b id="dclock">'+mmss(debrief.left)+'</b></div><div class="row">'+btn('dpause',debrief.run?'Pause debrief':'Resume debrief')+'</div><h3>Which machine was the hardest to match? Why?</h3><h3>Which cards are compound machines? What simple machines are inside them?</h3><details><summary>Show compound machines</summary><ul>'+PAIRS.slice(16).map(p=>'<li><b>'+p[0]+':</b> '+p[1]+'</li>').join('')+'</ul></details><details><summary>Clear up wedge, screw and inclined plane</summary><ul><li><b>Inclined plane:</b> a slanted flat surface that helps move a load up or down with less force. Example: ramp.</li><li><b>Wedge:</b> slanted sides that meet at a thin edge. It moves into an object to cut or split it. Example: axe.</li><li><b>Screw:</b> an inclined plane wrapped around a cylinder. It turns to hold or lift things. Example: jar lid.</li></ul></details></div>';
+  }
+  if(S.paused)return '<div class="panel box"><h2>Game paused</h2><div class="row">'+btn('pause','Resume game',true)+'</div></div>';
+  if(S.stage==='timeout')return '<div class="panel box"><h2>Time\'s up!</h2><p>'+esc(S.names[S.turn])+' used all 15 seconds.</p><div class="row">'+decision()+'</div></div>';
+  if(['match','nomatch','steal'].includes(S.stage)&&!peek&&Date.now()>=showAt){
+    const head=S.stage==='match'?'It\'s a match! Explain why in one sentence.':S.stage==='steal'?other()+', can you steal the bonus point?':'Not a match. Remember where they are!';
+    return '<div class="panel"><h2>'+esc(head)+'</h2><div class="pairbig">'+S.picks.map(i=>{const c=cardOf(S.order[i]);return '<div class="bigcard side'+c.side+'"><small>Card '+(i+1)+' · side '+c.side+'</small>'+face(c)+'</div>';}).join('')+'</div><div class="row">'+decision()+btn('peek','See the board')+'</div></div>';
+  }
+  return '';
+}
+function buildBoard(){
+  $('#board').innerHTML=[...Array(40).keys()].map(i=>'<button class="card" data-i="'+i+'"><div class="inner"><div class="face back"><span>'+(i+1)+'</span></div><div class="face front"></div></div></button>').join('');
+}
+function render(){
+  const cards=$('#board').children;
+  for(let i=0;i<40;i++){
+    const el=cards[i],gone=S.done[i]!==undefined,up=S.picks.includes(i),c=cardOf(S.order[i]);
+    el.classList.toggle('up',up&&!gone);el.classList.toggle('gone',gone);
+    el.disabled=gone||S.phase!=='play';
+    const f=el.querySelector('.front');
+    if(up){f.className='face front side'+c.side;f.innerHTML=face(c);}else if(f.innerHTML){setTimeout(()=>{if(!S.picks.includes(i))f.innerHTML='';},450);}
+    let tag=el.querySelector('.tag');
+    if(gone){if(!tag){tag=document.createElement('span');tag.className='tag';el.appendChild(tag);}tag.textContent=(i+1)+' matched';}else if(tag)tag.remove();
+    el.setAttribute('aria-label','Card '+(i+1)+(gone?', matched':up?', '+c.text:', face down'));
+  }
+  [0,1].forEach(t=>{const el=$('#team'+t);el.querySelector('b').textContent=S.names[t];el.querySelector('span').textContent=S.pairs[t]+(S.pairs[t]===1?' pair':' pairs');el.querySelector('.pts').textContent=S.score[t];el.classList.toggle('active',S.phase==='play'&&S.turn===t);});
+  clocks();
+  const play=S.phase==='play';
+  let msg='',actions='';
+  if(S.phase==='intro')msg='20 pairs are hidden behind 40 cards.';
+  else if(play){
+    const t=S.names[S.turn];
+    if(S.stage==='ready'){msg=t+"'s turn. Send up the next player.";actions=btn('turn','Start 15-second turn',true);}
+    else if(S.stage==='picking')msg=t+': call out '+(S.picks.length?'one more number.':'two numbers.');
+    else{msg=S.stage==='match'?'Match! '+t+', explain why.':S.stage==='steal'?other()+' may steal the bonus.':S.stage==='nomatch'?'Not a match.':'Time is up.';
+      if(peek)actions=decision()+btn('peek','Show the two cards');}
+    if(S.game<=0)msg='Game time is up. Finish scoring this turn.';
+    if(S.paused){msg='Paused.';actions='';}
+  }else msg=S.phase==='tie'?'Tie-breaker time.':'Game over.';
+  $('#msg').textContent=msg;
+  if($('#actions').dataset.h!==actions){$('#actions').innerHTML=actions;$('#actions').dataset.h=actions;}
+  const o=overlayHTML(),ov=$('#overlay');
+  if(o!==lastOverlay){
+    const open=[...ov.querySelectorAll('details')].map(d=>d.open),same=S.phase==='over'&&lastOverlay.includes('dclock');
+    ov.innerHTML=o;lastOverlay=o;
+    if(same)ov.querySelectorAll('details').forEach((d,k)=>d.open=!!open[k]);
+  }
+  ov.hidden=!o;
+  $('#pauseBtn').textContent=S.paused?'Resume':'Pause';$('#pauseBtn').disabled=!play;
+  $('#undoBtn').disabled=!history.length;
+  $('#soundBtn').textContent=sound?'Sound on':'Sound off';
+  $('#endBtn').disabled=!play;$('#endBtn').textContent=armed==='end'?'Tap again to end':'End game';
+  $('#newBtn').textContent=armed==='new'?'Tap again to reset':'New game';
+  save();
+}
+function clocks(){
+  $('#gameClock b').textContent=mmss(S.game);
+  $('#turnClock b').textContent=Math.ceil(Math.max(0,S.clock)/1000);
+  $('#gameClock').classList.toggle('low',S.game<=60000);
+  $('#turnClock').classList.toggle('low',S.clock<=5000);
+}
+function tick(){
+  const now=Date.now(),dt=now-last;last=now;
+  if(debrief&&debrief.run&&S.phase==='over'){
+    debrief.left=Math.max(0,debrief.left-dt);
+    const d=$('#dclock');if(d)d.textContent=mmss(debrief.left);
+    if(!debrief.left){debrief.run=false;beep(660,.6);}
+    return;
+  }
+  if(S.phase!=='play'||S.paused)return;
+  const g=S.game,c=S.clock;
+  if(S.game>0)S.game=Math.max(0,S.game-dt);
+  if(S.stage==='picking')S.clock=Math.max(0,S.clock-dt);
+  if(g>0&&!S.game){
+    if(['ready','picking','timeout'].includes(S.stage))finish();else beep(660,.6);
+    render();return;
+  }
+  if(S.stage==='picking'){
+    if(!S.clock){remember();S.picks=[];S.stage='timeout';beep(180,.6);render();return;}
+    if(S.clock<=5000&&Math.ceil(c/1000)!==Math.ceil(S.clock/1000))beep(600,.06);
+  }
+  clocks();
+  if(Math.floor(g/1000)!==Math.floor(S.game/1000))save();
+}
+function show(name){
+  tab=['play','guide','cards'].includes(name)?name:'play';
+  ['play','guide','cards'].forEach(t=>$('#'+t).hidden=t!==tab);
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(tab!=='play'&&S.phase==='play')S.paused=true;
+  render();
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t||t.disabled)return;
+  if(t.dataset.tab){try{window.history.replaceState(null,'','#'+t.dataset.tab)}catch(err){}show(t.dataset.tab);}
+  else if(t.dataset.i!==undefined)flip(+t.dataset.i);
+  else if(t.dataset.act&&ACT[t.dataset.act]){tick();ACT[t.dataset.act]();render();}
+});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+$('#key').innerHTML=GROUPS.map(([name,a,b])=>'<h3>'+name+'</h3><div class="scroll"><table><tr><th>#</th><th>Card A</th><th>Card B (match)</th></tr>'+PAIRS.slice(a,b).map((p,k)=>'<tr><td class="n">'+(a+k+1)+'</td><td><div class="keycell sideA">'+(ICONS[p[0]]||'')+'<span>'+p[0]+'</span></div></td><td><div class="keycell sideB">'+p[1]+'</div></td></tr>').join('')+'</table></div>').join('');
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.order&&v.order.length===40){S=v;if(S.phase==='play')S.paused=true;}}catch(e){}
+buildBoard();
+show(location.hash.slice(1));
+setInterval(tick,200);
+</script>
+
+</body></html>
